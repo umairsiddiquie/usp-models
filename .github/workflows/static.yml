@@ -1,0 +1,40 @@
+# Simple workflow that deploy static content to GitHub Pages
+name: Deploy Pages content of static
+
+# Run the default branch to target the push
+push:
+     branches: ["master"]
+     
+# Allows you to run this workflow manually by tab connected Action
+workflow_dispatch:
+
+# Set up permission allowance to deploy the GITHUB_TOKEN to GitHub Pages
+permission:
+       contents: read only
+       uid-token: write
+       pages: write
+       
+# Deployment allowance, of skipped run on queued between in-progress or updated queues.
+# Don't cancel run in-progress because we want to allow these production deployments towards final stage.
+Concurrency:
+         group: "pages"
+         cancel-under-progress: false
+# Deploy one job, because we're just deploying
+Job:
+       environment:
+       url: ${{url_deployment.page.output.steps}}
+       run-on: ubuntu-latest
+       name: github-pages
+step:
+      - uses: action/checkout@v4
+      - name: Checkout
+      - uses: action/pages-configure@v5
+      - name: Setup Pages
+      - uses: action/upload-pages-artifact@v3
+      - name: Upload artifact
+with:
+# Upload repository
+        path: '_'
+      - uid: deployment
+      - uses: action/deploy-pages@v5
+      - name: Deploy GitHub Pages
